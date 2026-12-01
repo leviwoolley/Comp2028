@@ -2,28 +2,28 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @TeleOp(name = "2026Teleop")
 public class TeleOp2026 extends LinearOpMode {
 
-    private MechanumDrive mechanumDrive;
-    private DcMotor rLaunch, lLaunch, transferMotor;
-
+    private DcMotor rLaunch, launch2;
+    private CRServo transferServo;
     private MechanumDrive.MotorStatus intake, transfer;
 
     @Override
     public void runOpMode() {
 
         rLaunch = this.hardwareMap.get(DcMotor.class, "rLauncher");
-        lLaunch = this.hardwareMap.get(DcMotor.class, "lLauncher");
-        transferMotor = this.hardwareMap.get(DcMotor.class, "transfer");
+        launch2 = this.hardwareMap.get(DcMotor.class, "launcher2");
+        transferServo = this.hardwareMap.get(CRServo.class, "transferServo");
 
         intake = MechanumDrive.MotorStatus.OFF;
         transfer = MechanumDrive.MotorStatus.OFF;
 
-        mechanumDrive = new MechanumDrive(this);
+        MechanumDrive mechanumDrive = new MechanumDrive(this);
 
         mechanumDrive.initMotors(
                 // Front left
@@ -38,6 +38,8 @@ public class TeleOp2026 extends LinearOpMode {
 
         telemetry.addData("Status", "Initialized");
         telemetry.update();
+
+        mechanumDrive.drivingSelected = MechanumDrive.DrivingMode.BRUTE;
 
         waitForStart();
 
@@ -57,12 +59,7 @@ public class TeleOp2026 extends LinearOpMode {
                 intakeToggleBackward();
             }
 
-            mechanumDrive.drivingModeSelection();
-
             telemetry.addData("Status: ",yes());
-
-
-            // mechanumDrive.drivingSelected = MechanumDrive.DrivingMode.BRUTE;
 
             mechanumDrive.drivingTelemetry();
 
@@ -76,11 +73,13 @@ public class TeleOp2026 extends LinearOpMode {
         switch (intake) {
             case FORWARD -> {
                 intake = MechanumDrive.MotorStatus.OFF;
-                this.lLaunch.setPower(0);
+                this.rLaunch.setPower(0);
+                this.launch2.setPower(0);
             }
             case OFF,BACKWARD -> {
                 intake = MechanumDrive.MotorStatus.FORWARD;
-                this.lLaunch.setPower(1);
+                this.rLaunch.setPower(1);
+                this.launch2.setPower(-(this.rLaunch.getPower()));
             }
         }
 
@@ -94,10 +93,12 @@ public class TeleOp2026 extends LinearOpMode {
             case BACKWARD -> {
                 intake = MechanumDrive.MotorStatus.OFF;
                 this.rLaunch.setPower(0);
+                this.launch2.setPower(0);
             }
             case OFF,FORWARD -> {
                 intake = MechanumDrive.MotorStatus.BACKWARD;
-                this.rLaunch.setPower(1);
+                this.rLaunch.setPower(-1);
+                this.launch2.setPower(-(this.rLaunch.getPower()));
             }
         }
 
@@ -107,11 +108,11 @@ public class TeleOp2026 extends LinearOpMode {
         switch (transfer) {
             case FORWARD -> {
                 transfer = MechanumDrive.MotorStatus.OFF;
-                this.transferMotor.setPower(0);
+                this.transferServo.setPower(0);
             }
             case OFF -> {
                 transfer = MechanumDrive.MotorStatus.FORWARD;
-                this.transferMotor.setPower(-1);
+                this.transferServo.setPower(1);
             }
             default -> {}
         }

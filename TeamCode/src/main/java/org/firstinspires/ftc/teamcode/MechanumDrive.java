@@ -31,7 +31,7 @@ public class MechanumDrive {
     private final LinearOpMode robotOpMode;
     private final HardwareMap hardwareMap;
     private final Telemetry telemetry;
-    Gamepad gamepad1;
+    public Gamepad gamepad1;
 
     private DcMotor fL, bL, fR, bR;
     public DrivingMode drivingSelected = DrivingMode.MATH;
@@ -40,7 +40,7 @@ public class MechanumDrive {
     double turn, max;
     double fLPower, bLPower, fRPower, bRPower;
 
-    boolean xReverse, yReverse, xFlip;
+    public boolean xReverse, yReverse, xFlip;
 
     public MechanumDrive(LinearOpMode lOM) {
         this.robotOpMode = lOM;
@@ -59,32 +59,6 @@ public class MechanumDrive {
 
         // Reversing values for testing purposes. Probably encapsulate later.
 
-        if (this.gamepad1.xWasPressed()) {
-            xReverse = !xReverse;
-        }
-
-        if (this.gamepad1.yWasPressed()) {
-            yReverse = !yReverse;
-        }
-
-        if (this.gamepad1.aWasPressed()) {
-            xFlip = !xFlip;
-
-        }
-
-        if (xReverse) {
-            x = -x;
-        }
-
-        if (yReverse) {
-            y = -y;
-        }
-
-        if (xFlip) {
-            double temp = x;
-            x = turn;
-            turn = temp;
-        }
 
         // Using mode selection by above if statement, then direct to function for it.
 
@@ -318,5 +292,35 @@ public class MechanumDrive {
             this.fR.setPower(0);
         }
     }
+    public void directionReversing(double x, double y) {
+        if (this.gamepad1.xWasPressed()) {
+            xReverse = !xReverse;
+        }
+
+        if (this.gamepad1.yWasPressed()) {
+            yReverse = !yReverse;
+        }
+
+        if (this.gamepad1.aWasPressed()) {
+            xFlip = !xFlip;
+
+        }
+
+        if (xReverse) {
+            x = -x;
+        }
+
+        if (yReverse) {
+            y = -y;
+        }
+
+        if (xFlip) {
+            double temp = x;
+            x = turn;
+            turn = temp;
+        }
+
+    }
 
 }
+
