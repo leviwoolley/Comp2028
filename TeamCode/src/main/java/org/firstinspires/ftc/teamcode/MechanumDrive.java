@@ -6,8 +6,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class MechanumDrive {
     public enum MotorStatus {
@@ -27,13 +29,14 @@ public class MechanumDrive {
     private final RevHubOrientationOnRobot.LogoFacingDirection LOGO_DIRECTION = RevHubOrientationOnRobot.LogoFacingDirection.UP;
     private final RevHubOrientationOnRobot.UsbFacingDirection USB_DIRECTION = RevHubOrientationOnRobot.UsbFacingDirection.RIGHT;
     private final RevHubOrientationOnRobot ORIENTATION_ON_ROBOT = new RevHubOrientationOnRobot(LOGO_DIRECTION, USB_DIRECTION);
+    private IMU imu;
 
     private final LinearOpMode robotOpMode;
     private final HardwareMap hardwareMap;
     private final Telemetry telemetry;
     public Gamepad gamepad1;
 
-    private DcMotor fL, bL, fR, bR;
+    public DcMotor fL, bL, fR, bR;
     public DrivingMode drivingSelected = DrivingMode.MATH;
 
     //System.out.println("fuck");
@@ -56,8 +59,6 @@ public class MechanumDrive {
         double y = -this.gamepad1.left_stick_y;
 
         this.turn = this.gamepad1.right_stick_x;
-
-        // Reversing values for testing purposes. Probably encapsulate later.
 
 
         // Using mode selection by above if statement, then direct to function for it.
@@ -91,12 +92,18 @@ public class MechanumDrive {
         this.bL = this.hardwareMap.get(DcMotor.class, "bL");
         this.bR = this.hardwareMap.get(DcMotor.class, "bR");
 
+        this.imu = this.hardwareMap.get(IMU.class, "imu");
+
+        IMU.Parameters parms = new IMU.Parameters(ORIENTATION_ON_ROBOT);
+
+        imu.initialize(parms);
+
         this.drivingSelected = DrivingMode.MATH;
 
-        this.fL.setDirection(fLDirection);
-        this.fR.setDirection(fRDirection);
-        this.bL.setDirection(bLDirection);
-        this.bR.setDirection(bRDirection);
+        this.fL.setDirection(DcMotorSimple.Direction.REVERSE);
+        this.fR.setDirection(DcMotorSimple.Direction.FORWARD);
+        this.bL.setDirection(DcMotorSimple.Direction.FORWARD);
+        this.bR.setDirection(DcMotorSimple.Direction.REVERSE);
 
         // imu.initialize(new IMU.Parameters(ORIENTATION_ON_ROBOT));
 
@@ -267,7 +274,19 @@ public class MechanumDrive {
         }
     }
 
-    private void fieldCentricDriving(double x, double y, double turn, double imu) {
+    private void fieldCentricDriving(double x, double y, double turn) {
+        if (this.gamepad1.options) {
+            imu.resetYaw();
+        }
+
+        double botHeading = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.RADIANS);
+
+        // x2 = x1*cos(theta) - y1*sin(theta) | y2 = x1*sin(theta) + y1*cos(theta) || rotating a vector in 2d: https://matthew-brett.github.io/teaching/rotation_2d.html
+
+        double x2 = (x * Math.cos(-botHeading)) - (y * Math.sin(-botHeading));
+        double y2 = (x * Math.sin(-botHeading)) - (y * Math.cos(-botHeading));
+
+        double max =
         
     }
     public void rotationTesting() {
