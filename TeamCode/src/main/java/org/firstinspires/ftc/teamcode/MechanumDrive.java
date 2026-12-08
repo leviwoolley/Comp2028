@@ -286,7 +286,16 @@ public class MechanumDrive {
         double x2 = (x * Math.cos(-botHeading)) - (y * Math.sin(-botHeading));
         double y2 = (x * Math.sin(-botHeading)) - (y * Math.cos(-botHeading));
 
-        double max =
+        double max = Math.max((Math.abs(x2) + Math.abs(y2) + Math.abs(turn)), 1.0);
+
+        x2 *= 1.1;
+
+        this.fLPower = (y2 + x2 + turn) / max;
+        this.fRPower = (y2 - x2 - turn) / max;
+        this.bLPower = (y2 - x2 + turn) / max;
+        this.bRPower = (y2 + x2 - turn) / max;
+
+        setDriveChainPower();
         
     }
     public void rotationTesting() {
