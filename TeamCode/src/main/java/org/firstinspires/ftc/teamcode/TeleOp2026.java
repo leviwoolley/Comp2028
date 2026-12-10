@@ -10,8 +10,8 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 public class TeleOp2026 extends LinearOpMode {
 
     private DcMotor rLaunch, launch2;
-    private CRServo transferServo, transfer2Servo;
-    private MechanumDrive.MotorStatus intake, transfer, transfer2;
+    private CRServo transferServo, transfer2Servo, sweep1, sweep2;
+    private MechanumDrive.MotorStatus intake, transfer, sweep;
 
     @Override
     public void runOpMode() {
@@ -21,9 +21,12 @@ public class TeleOp2026 extends LinearOpMode {
         transferServo = this.hardwareMap.get(CRServo.class, "transferServo");
         transfer2Servo = this.hardwareMap.get(CRServo.class, "transfer2Servo");
 
+        sweep1 = this.hardwareMap.get(CRServo.class, "sweep1");
+        sweep2 = this.hardwareMap.get(CRServo.class, "sweep2");
+
         intake = MechanumDrive.MotorStatus.OFF;
         transfer = MechanumDrive.MotorStatus.OFF;
-        transfer2 = MechanumDrive.MotorStatus.OFF;
+        sweep = MechanumDrive.MotorStatus.OFF;
 
         MechanumDrive mechanumDrive = new MechanumDrive(this);
 
@@ -56,11 +59,11 @@ public class TeleOp2026 extends LinearOpMode {
             if (gamepad1.dpadLeftWasPressed()) {
                 transferToggle();
             }
-/*
-            if (gamepad1.dpadRightWasPressed()) {
 
+            if (gamepad1.dpadRightWasPressed()) {
+                sweepToggle();
             }
-*/
+
             telemetry.addData("Status: ",yes());
 
             mechanumDrive.drivingTelemetry();
@@ -80,11 +83,10 @@ public class TeleOp2026 extends LinearOpMode {
             case OFF,BACKWARD -> {
                 intake = MechanumDrive.MotorStatus.FORWARD;
                 this.rLaunch.setPower(1);
-                this.launch2.setPower(-(this.rLaunch.getPower()));
-                while (Math.abs(rLaunch.getPower() - 1) >= 0.03) {
-
-                }
-                this.transfer2Servo.setPower(1);
+                this.launch2.setPower((this.rLaunch.getPower()));
+                sweepToggle();
+                this.sleep(1000);
+                sweepToggle();
             }
         }
 
@@ -109,5 +111,21 @@ public class TeleOp2026 extends LinearOpMode {
             default -> {}
         }
     }
+    public void sweepToggle() {
+        switch (sweep) {
+            case FORWARD -> {
+                sweep = MechanumDrive.MotorStatus.OFF;
+                this.sweep1.setPower(0);
+                this.sweep2.setPower(0);
+            }
+            case OFF -> {
+                sweep = MechanumDrive.MotorStatus.FORWARD;
+                this.sweep1.setPower(1);
+                this.sweep2.setPower(sweep1.getPower());
+            }
+        }
+    }
+
+
 }
 // PlEASE HELP GOD PLEASE, C IS BETTER

@@ -7,7 +7,7 @@ import android.util.Size;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -27,7 +27,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
 import java.util.List;
 
 @Autonomous(name="Autonomous for 2026")
-public class PIDController extends OpMode
+public class PIDController extends LinearOpMode
 {
     @interface Purpose {
         String name();
@@ -56,8 +56,8 @@ public class PIDController extends OpMode
     private int integralSum;
     private int lastError;
 
-    @Override 
-    public void init() {
+
+    public void initG() {
         initApriltag();
         
         imu = hardwareMap.get(IMU.class,"imu");
@@ -65,9 +65,9 @@ public class PIDController extends OpMode
     }
 
     @Override
-    public void loop() {
+    public void runOpMode() {
         StringBuilder idsFounds = new StringBuilder();
-
+        initG();
         for (AprilTagDetection detection : aprilTag.getDetections()) {
             //idsFounds.append(detection.id);
             idsFounds.append("   ");
